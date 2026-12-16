@@ -1,0 +1,215 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;   /* no scrollbars */
+  cursor: none;       /* hide the mouse pointer */
+}
+body {
+  background: #000;
+}
+/* the whole scene, always this size */
+#stage {
+  position: relative;
+  width: 1024px;
+  height: 600px;
+  overflow: hidden;
+  background: url("background.jpeg") center / cover no-repeat;
+}
+#frame {
+  position: absolute;
+  left: 55.5%;
+  top: -3%;
+  width: 46%;
+  height: 106%;
+  filter: brightness(1.25);   /* bigger number = lighter frame */
+}
+#cd-back {
+  position: absolute;
+  left: 217px;
+  top: 191px;
+  width: 252px;
+  height: 240px;
+  filter: brightness(0.65);   /* bigger number = lighter red */
+}
+
+/* the record: #cd flies in, the picture inside it spins */
+#cd {
+  position: absolute;
+  left: 232px;
+  top: 202px;
+  width: 206px;
+  aspect-ratio: 1;
+}
+#cd img {
+  display: block;
+  width: 100%;
+}
+#cd.play {
+  animation: fly-in 2.5s ease-out both;
+}
+#cd.play img {
+  animation: spin 4s linear 2.5s infinite;   /* 4s = one turn, starts after landing */
+}
+@keyframes fly-in {
+  from { transform: translateY(-220%); }   /* above the screen */
+  to   { transform: translateY(0); }       /* in the spot */
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* five paper slots inside the picture frame */
+#slots {
+  position: absolute;
+  left: 669px;
+  top: 84px;
+  width: 271px;
+  height: 421px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;      /* space between slots */
+  padding: 22px 30px;   /* space around them: bigger = smaller slots */
+  box-sizing: border-box;
+}
+.slot {
+  flex: 1;                        /* all five the same height */
+  background: url("paper.jpg") center / cover;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+.slot:nth-child(3) { background-position: center 25%; }
+.slot:nth-child(4) { background-position: center 75%; }
+.slot:nth-child(5) { background-position: center 10%; }
+.slot:nth-child(6) { background-position: center 90%; }
+
+/* song names: the number always sits in the middle, so it reads downwards */
+.song {
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr;
+  align-items: center;
+  column-gap: 4px;
+  font: 22px "Instrument Serif", Georgia, serif;
+  color: #3a2a1c;
+}
+.song span:first-child { text-align: right; }
+.song b {
+  font: 30px "Instrument Serif", Georgia, serif;
+  color: #7c0a0d;
+  text-align: center;
+}
+
+#slot1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#now {
+  margin: 0 8px;
+  max-height: 2.2em;
+  overflow: hidden;
+  text-align: center;
+  font: 17px/1.05 "Instrument Serif", Georgia, serif;
+  color: #7c0a0d;
+}
+/* YouTube player (must stay at least 200 x 200 to play; see rule at bottom) */
+#yt {
+  position: fixed;
+  left: 8px;
+  top: 392px;
+  width: 200px;
+  height: 200px;
+}
+
+/* disc tower on the left */
+#tower {
+  position: absolute;
+  left: 10px;
+  top: 0;
+  width: 130px;
+  height: 600px;          /* all the way to the bottom */
+  box-sizing: border-box;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  background: url("rack-wood.jpg") center / cover;   /* wood behind the discs */
+  background-clip: padding-box;
+  border: 12px solid transparent;                    /* room for the frame */
+  border-image: url("rack-frame.png") 23 stretch;    /* red frame around the rack */
+  border-bottom: 0;
+  box-shadow: 3px 0 10px rgba(0, 0, 0, 0.6);
+}
+.shelf {
+  flex: 1;
+  position: relative;
+  background: none;                                  /* let the wood show through */
+  border-bottom: none;                              /* no ledge line */
+}
+.shelf.full::after {     /* the disc, stretched edge-on to fit the slot */
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 1px;
+  height: 30px;                    /* taller than a slot, so each disc overlaps the one above */
+  border-radius: 50%;
+  background: url("cd.png") center / 100% 100% no-repeat;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* centre of the book ring = centre of the record */
+#spikes {
+  position: absolute;
+  left: 335px;
+  top: 305px;
+}
+.spine {
+  position: absolute;
+  left: -9px;
+  top: 0;
+  width: 18px;
+  height: 92px;
+  transform-origin: 9px 0;
+  background-size: 100% 100%;
+  border-radius: 2px;
+}
+/* hidden from view, but still full size: YouTube won't play from a 0px box */
+#yt { opacity: 0; pointer-events: none; }
+
+/* volume bar under the disc: 12 red bars, one per month */
+#volume {
+  position: absolute;
+  left: 232px;
+  top: 490px;
+  width: 206px;
+  height: 90px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+.vbar {
+  flex: 1;
+  height: 100%;
+  background: #7c0a0d;
+  opacity: 0.3;                 /* future months: dim */
+  transform-origin: bottom center;
+}
+.vbar.past { opacity: 0.7; }    /* months already gone */
+.vbar.current {                 /* this month: brightest */
+  background: #d1281f;
+  opacity: 1;
+  box-shadow: 0 0 8px rgba(209, 40, 31, 0.8);
+}
+
+/* small headings: "Currently playing" and "All-time favourites" */
+.caption {
+  font: italic bold 18px "Instrument Serif", Georgia, serif;
+  color: #3a2a1c;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+.caption.favs {
+  flex: 0 0 auto;      /* a fixed-height line, not a song slot */
+  margin-top: -6px;
+}
